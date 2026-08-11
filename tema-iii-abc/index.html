@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Simulador Tema III - Apartados A, B y C</title>
+<style>
+:root{--bg:#f3f6fa;--card:#fff;--ink:#1f2937;--muted:#64748b;--line:#dbe3ec;--blue:#2563eb}
+*{box-sizing:border-box} body{font-family:Arial,sans-serif;background:var(--bg);color:var(--ink);margin:0}
+.w{max-width:920px;margin:auto;padding:20px} .c{background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px;margin-bottom:16px;box-shadow:0 4px 16px rgba(15,23,42,.04)}
+h1{margin:0 0 6px} .muted{color:var(--muted)} .setup{display:grid;grid-template-columns:2fr 1fr auto;gap:10px;margin-top:16px;align-items:end}
+label{font-size:13px;color:var(--muted);display:block;margin-bottom:5px} input,select{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:white;font-size:15px}
+.row{display:flex;gap:10px;justify-content:space-between;flex-wrap:wrap} button.a{border:0;border-radius:10px;padding:11px 15px;cursor:pointer;font-size:15px}
+.pri{background:var(--blue);color:white} .sec{background:#e8eef5;color:var(--ink)} .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px}
+.s{background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:10px;text-align:center} .s b{font-size:22px;display:block}
+.bar{height:9px;background:#e5e7eb;border-radius:99px;overflow:hidden;margin:16px 0} .bar div{height:100%;background:var(--blue)}
+.q{font-size:21px;font-weight:700;line-height:1.35;margin:12px 0} .o{display:block;width:100%;text-align:left;padding:13px;margin:9px 0;border-radius:10px;border:1px solid var(--line);background:#f8fafc;cursor:pointer}
+.o.good{background:#e8f7ef;border-color:#8fd1aa} .o.bad{background:#fdecec;border-color:#e5a0a0} .fb{display:none;margin-top:15px;padding:14px;border-radius:10px;line-height:1.5}
+.fb.good{display:block;background:#e8f7ef} .fb.bad{display:block;background:#fdecec} .summary{display:none}
+@media(max-width:650px){.setup{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}.q{font-size:18px}}
+</style></head>
+<body><div class="w">
+<div class="c"><h1>Simulador de estudio — Tema III · Apartados A, B y C</h1>
+<div class="muted">Anatomía y Fisiología · banco de 48 reactivos · preguntas y opciones aleatorias</div>
+<div class="setup">
+<div><label for="name">Nombre del alumno</label><input id="name" placeholder="Escribe tu nombre"></div>
+<div><label for="count">Número de preguntas</label><select id="count"><option>10</option><option>20</option><option>30</option><option>40</option><option selected>48</option></select></div>
+<button class="a pri" onclick="startExam()">Iniciar / nuevo intento</button>
+</div>
+<div class="row" style="margin-top:12px"><span class="muted" id="student">Sin iniciar</span><button class="a sec" onclick="unanswered()">Ir a una no contestada</button></div>
+<div class="stats"><div class="s"><b id="h">0</b>Aciertos</div><div class="s"><b id="m">0</b>Errores</div><div class="s"><b id="a">0/0</b>Contestadas</div><div class="s"><b id="score">0%</b>Calificación</div></div></div>
+
+<div class="c">
+<div class="row muted"><span id="n">Selecciona el número de preguntas e inicia.</span><span id="orig"></span></div>
+<div class="bar"><div id="bar" style="width:0"></div></div>
+<div id="q" class="q">El simulador elegirá preguntas al azar del banco de 48 reactivos.</div>
+<div id="opts"></div><div id="fb" class="fb"></div>
+<div class="row" style="margin-top:16px"><button class="a sec" onclick="prev()">← Anterior</button><button class="a pri" onclick="next()">Siguiente →</button></div>
+</div>
+
+<div class="c summary" id="summary"><h2>Resultado del intento</h2><p id="sumtext"></p></div>
+</div>
+
+<script>
+const Q=[["¿Cuál es el nivel más simple de organización del cuerpo humano?", ["Célula", "Tejido", "Sustancia química", "Órgano"], 2, "Las sustancias químicas, como átomos y moléculas, constituyen el nivel más básico de organización."], ["¿Cuál es la unidad estructural y funcional básica del cuerpo humano?", ["Tejido", "Órgano", "Célula", "Sistema"], 2, "La célula es la unidad estructural y funcional fundamental de los seres vivos."], ["Un conjunto de células similares que realizan una función específica recibe el nombre de:", ["Órgano", "Sistema", "Tejido", "Organismo"], 2, "Un tejido está formado por células semejantes que trabajan de manera coordinada."], ["¿Qué nivel de organización está formado por dos o más tejidos que trabajan conjuntamente para realizar una función específica?", ["Célula", "Órgano", "Sistema", "Organismo"], 1, "Un órgano está constituido por dos o más tipos de tejidos organizados para realizar funciones específicas."], ["El corazón pertenece al nivel de organización denominado:", ["Célula", "Tejido", "Órgano", "Sistema"], 2, "El corazón está formado por varios tejidos y constituye un órgano."], ["Un conjunto de órganos que participan en una función común constituye un:", ["Organismo", "Sistema", "Tejido", "Aparato celular"], 1, "Un sistema está integrado por órganos que cooperan en una función común."], ["¿Cuál representa el nivel más complejo de organización biológica?", ["Órgano", "Sistema", "Organismo", "Tejido"], 2, "El organismo representa el nivel más alto de organización biológica."], ["¿Cuál de las siguientes secuencias muestra correctamente los niveles de organización del cuerpo humano desde el más simple hasta el más complejo?", ["Tejido → Célula → Órgano → Sistema → Organismo", "Sustancia química → Célula → Tejido → Órgano → Sistema → Organismo", "Célula → Sustancia química → Tejido → Sistema → Órgano → Organismo", "Sustancia química → Tejido → Célula → Órgano → Sistema → Organismo"], 1, "El orden correcto es: sustancias químicas, células, tejidos, órganos, sistemas y organismo."], ["¿Cuál de los siguientes ejemplos corresponde a un sistema del cuerpo humano?", ["Hígado", "Corazón", "Sistema digestivo", "Neurona"], 2, "El sistema digestivo está formado por diversos órganos que trabajan coordinadamente."], ["¿Cuál de las siguientes estructuras pertenece al nivel tisular?", ["Epitelio simple", "Estómago", "Riñón", "Pulmón"], 0, "El epitelio simple corresponde a un tejido."], ["¿Cuál es la molécula más abundante en el cuerpo humano?", ["Proteínas", "Lípidos", "Agua", "Carbohidratos"], 2, "El agua es el componente químico más abundante del organismo y es esencial para la fisiología celular."], ["¿Cuál es la principal función del agua como solvente en el organismo?", ["Almacenar energía", "Disolver sustancias para facilitar las reacciones químicas", "Producir hormonas", "Formar anticuerpos"], 1, "El agua disuelve numerosas sustancias y facilita su transporte y participación en reacciones químicas."], ["¿Cuál de las siguientes es una función del agua en el organismo?", ["Producir glucosa", "Regular la temperatura corporal", "Sintetizar ADN", "Formar eritrocitos"], 1, "El agua ayuda a regular la temperatura corporal y a distribuir el calor."], ["La mayor parte de las reacciones metabólicas del organismo ocurre en:", ["Medio acuoso", "Medio gaseoso", "Medio lipídico", "Medio sólido"], 0, "La mayoría de las reacciones químicas celulares ocurre en un medio acuoso."], ["¿Qué tipo de enlace químico se forma por la transferencia de electrones entre dos átomos?", ["Covalente", "Puente de hidrógeno", "Iónico", "Peptídico"], 2, "En un enlace iónico un átomo cede electrones y otro los acepta."], ["¿Qué tipo de enlace químico se forma cuando dos átomos comparten uno o más pares de electrones?", ["Iónico", "Covalente", "Metálico", "Puente de hidrógeno"], 1, "En el enlace covalente los átomos comparten electrones."], ["Los puentes de hidrógeno son importantes porque:", ["Forman sales minerales", "Mantienen unidas temporalmente moléculas como el agua", "Forman proteínas", "Producen ATP"], 1, "Los puentes de hidrógeno son interacciones débiles importantes para las propiedades del agua y otras moléculas biológicas."], ["El agua posee una elevada tensión superficial debido principalmente a:", ["Enlaces iónicos", "Enlaces covalentes", "Puentes de hidrógeno", "Enlaces peptídicos"], 2, "La cohesión entre moléculas de agua se debe principalmente a los puentes de hidrógeno."], ["El cloruro de sodio (NaCl) es un ejemplo de compuesto que presenta principalmente enlace:", ["Covalente", "Iónico", "Peptídico", "Fosfodiéster"], 1, "El sodio y el cloro forman iones con cargas opuestas que se atraen."], ["El pH es una medida de:", ["La concentración de glucosa", "La concentración de oxígeno", "La concentración de iones hidrógeno", "La concentración de sodio"], 2, "El pH expresa la concentración de iones hidrógeno de una solución."], ["Una solución con un pH de 7 se considera:", ["Ácida", "Alcalina", "Neutra", "Hipertónica"], 2, "Un pH de 7 corresponde a una solución neutra."], ["Una solución con pH menor de 7 se clasifica como:", ["Alcalina", "Neutra", "Ácida", "Isotónica"], 2, "Una solución con pH inferior a 7 es ácida."], ["Una solución con pH mayor de 7 se considera:", ["Ácida", "Alcalina", "Neutra", "Hipotónica"], 1, "Una solución con pH superior a 7 es básica o alcalina."], ["¿Cuál es el intervalo aproximado del pH normal de la sangre arterial?", ["5.5 a 6.5", "6.8 a 7.0", "7.35 a 7.45", "7.80 a 8.20"], 2, "El pH normal de la sangre arterial se mantiene aproximadamente entre 7.35 y 7.45."], ["La alteración importante del pH sanguíneo puede afectar principalmente:", ["La longitud de los huesos", "La actividad de las enzimas y el funcionamiento celular", "El color de la piel", "La forma de los eritrocitos"], 1, "Las enzimas y numerosos procesos celulares dependen de un intervalo adecuado de pH."], ["¿Cuál de las siguientes sustancias es indispensable para que ocurran la mayoría de las reacciones químicas del organismo?", ["Calcio", "Agua", "Hierro", "Sodio"], 1, "El agua actúa como solvente y medio de reacción en gran parte del metabolismo."], ["¿Qué propiedad del agua permite el transporte de nutrientes, gases y productos de desecho en el organismo?", ["Su capacidad para actuar como solvente", "Su elevado punto de congelación", "Su baja tensión superficial", "Su baja capacidad calorífica"], 0, "La capacidad del agua para disolver sustancias facilita su transporte en los líquidos corporales."], ["El mantenimiento del equilibrio ácido-base es fundamental porque permite:", ["Incrementar la producción de hormonas", "Mantener el funcionamiento normal de las células", "Disminuir la cantidad de agua corporal", "Aumentar el número de eritrocitos"], 1, "El equilibrio ácido-base ayuda a conservar un medio interno compatible con la función celular."], ["¿Cuál de las siguientes estructuras delimita la célula y regula el intercambio de sustancias con el medio externo?", ["Núcleo", "Citoplasma", "Membrana plasmática", "Mitocondria"], 2, "La membrana plasmática rodea la célula y regula de manera selectiva el paso de sustancias."], ["¿Cuál es la principal función del núcleo celular?", ["Sintetizar ATP", "Almacenar el material genético y dirigir las actividades celulares", "Producir proteínas", "Formar lisosomas"], 1, "El núcleo contiene la mayor parte del ADN celular y participa en el control de las actividades celulares."], ["El citoplasma corresponde a:", ["El material genético de la célula", "El espacio comprendido entre la membrana plasmática y el núcleo", "La capa externa de la membrana celular", "El líquido extracelular"], 1, "El citoplasma incluye el citosol y los organelos ubicados entre la membrana plasmática y el núcleo."], ["¿Cuál de las siguientes estructuras contiene la información genética de la célula?", ["Aparato de Golgi", "Mitocondria", "Núcleo", "Retículo endoplásmico"], 2, "La mayor parte de la información genética celular está contenida en el núcleo."], ["¿Cuál es el organelo encargado de producir la mayor parte del ATP necesario para la célula?", ["Lisosoma", "Mitocondria", "Aparato de Golgi", "Ribosoma"], 1, "Las mitocondrias generan la mayor parte del ATP mediante la respiración celular."], ["¿Cuál organelo se conoce como la “central energética” de la célula?", ["Núcleo", "Mitocondria", "Lisosoma", "Centríolo"], 1, "La mitocondria produce ATP, fuente inmediata de energía celular."], ["¿Qué organelo participa principalmente en la síntesis de proteínas destinadas a la secreción o a formar parte de la membrana plasmática?", ["Retículo endoplásmico liso", "Retículo endoplásmico rugoso", "Lisosoma", "Peroxisoma"], 1, "El retículo endoplásmico rugoso tiene ribosomas adheridos y participa en la síntesis de proteínas."], ["¿Cuál es la principal función del retículo endoplásmico liso?", ["Sintetizar proteínas", "Sintetizar lípidos y participar en procesos de desintoxicación", "Almacenar ADN", "Formar ribosomas"], 1, "El retículo endoplásmico liso participa en la síntesis de lípidos y la desintoxicación."], ["¿Qué organelo modifica, clasifica y empaqueta proteínas para su transporte?", ["Mitocondria", "Aparato de Golgi", "Núcleo", "Lisosoma"], 1, "El aparato de Golgi modifica, clasifica y empaqueta proteínas."], ["¿Cuál es la función principal de los lisosomas?", ["Almacenar calcio", "Realizar la digestión intracelular", "Producir ATP", "Sintetizar ADN"], 1, "Los lisosomas contienen enzimas digestivas que degradan materiales dentro de la célula."], ["Los ribosomas son responsables de:", ["La síntesis de proteínas", "La producción de ATP", "La digestión intracelular", "La síntesis de lípidos"], 0, "Los ribosomas son los sitios de síntesis de proteínas."], ["¿Cuál de los siguientes organelos carece de membrana?", ["Núcleo", "Aparato de Golgi", "Ribosoma", "Mitocondria"], 2, "Los ribosomas no están rodeados por membrana."], ["¿Qué organelo contiene enzimas capaces de degradar bacterias y organelos envejecidos?", ["Retículo endoplásmico rugoso", "Lisosoma", "Mitocondria", "Complejo de Golgi"], 1, "Los lisosomas contienen enzimas que participan en la digestión intracelular."], ["¿En qué organelo se forman principalmente los lípidos de la membrana celular?", ["Retículo endoplásmico liso", "Núcleo", "Lisosoma", "Ribosoma"], 0, "El retículo endoplásmico liso sintetiza fosfolípidos y otros lípidos celulares."], ["¿Cuál organelo recibe proteínas del retículo endoplásmico rugoso para modificarlas antes de su secreción?", ["Lisosoma", "Aparato de Golgi", "Mitocondria", "Núcleo"], 1, "El aparato de Golgi recibe y modifica proteínas procedentes del retículo endoplásmico."], ["La información genética necesaria para dirigir la síntesis de proteínas se encuentra en:", ["El aparato de Golgi", "El núcleo", "Los lisosomas", "Las mitocondrias"], 1, "El ADN nuclear contiene la información necesaria para dirigir la síntesis de proteínas."], ["Una célula con alta demanda de energía, como la fibra muscular, presenta abundantes:", ["Lisosomas", "Mitocondrias", "Vacuolas", "Centríolos"], 1, "Las células con gran demanda energética contienen numerosas mitocondrias para producir ATP."], ["¿Cuál de las siguientes estructuras está presente tanto en células animales como vegetales y participa directamente en la síntesis de proteínas?", ["Ribosoma", "Lisosoma", "Centríolo", "Cilio"], 0, "Los ribosomas participan directamente en la síntesis de proteínas."], ["El nucléolo tiene como función principal:", ["Sintetizar ATP", "Formar ribosomas", "Sintetizar lípidos", "Almacenar calcio"], 1, "El nucléolo sintetiza ARN ribosomal y participa en el ensamblaje de subunidades ribosómicas."], ["¿Cuál organelo participa principalmente en la desintoxicación de sustancias, especialmente en las células del hígado?", ["Retículo endoplásmico liso", "Aparato de Golgi", "Lisosoma", "Núcleo"], 0, "El retículo endoplásmico liso contiene enzimas relacionadas con la desintoxicación."]];
+let order=[],i=0,state={},active=false,total=0;
+
+function sh(a){for(let x=a.length-1;x>0;x--){let y=Math.floor(Math.random()*(x+1));[a[x],a[y]]=[a[y],a[x]]}return a}
+
+function startExam(){
+ let nm=document.getElementById('name').value.trim()||'Alumno';
+ total=Math.min(parseInt(document.getElementById('count').value,10),Q.length);
+ order=sh([...Q.keys()]).slice(0,total); i=0;state={};active=true;
+ document.getElementById('student').textContent='Alumno: '+nm+' · '+total+' preguntas';
+ document.getElementById('summary').style.display='none'; render();
+}
+
+function render(){
+ if(!active)return;
+ let qi=order[i],x=Q[qi];
+ document.getElementById('n').textContent='Pregunta '+(i+1)+' de '+total;
+ document.getElementById('orig').textContent='Banco '+(qi+1)+'/'+Q.length;
+ document.getElementById('bar').style.width=((i+1)/total*100)+'%';
+ document.getElementById('q').textContent=x[0];
+ if(!state[qi])state[qi]={order:sh(x[1].map((t,j)=>[t,j])),sel:null,ok:null};
+ let s=state[qi], box=document.getElementById('opts');box.innerHTML='';
+ s.order.forEach((z,j)=>{
+   let b=document.createElement('button');b.className='o';b.textContent=String.fromCharCode(65+j)+') '+z[0];
+   if(s.sel!==null){b.disabled=true;if(z[1]===x[2])b.classList.add('good');if(j===s.sel&&z[1]!==x[2])b.classList.add('bad')}
+   else b.onclick=()=>answer(j,z[1]);
+   box.appendChild(b);
+ });
+ feed(qi); stats();
+}
+
+function answer(j,original){
+ let qi=order[i],x=Q[qi]; state[qi].sel=j; state[qi].ok=(original===x[2]); render();
+}
+
+function feed(qi){
+ let f=document.getElementById('fb'),s=state[qi],x=Q[qi];
+ if(s.sel===null){f.style.display='none';f.className='fb';f.innerHTML='';return}
+ f.style.display='block';
+ if(s.ok){f.className='fb good';f.innerHTML='<b>✓ Correcto.</b><br>'+x[3]}
+ else{let cd=s.order.findIndex(z=>z[1]===x[2]);f.className='fb bad';f.innerHTML='<b>✗ Incorrecto.</b> Respuesta correcta: <b>'+String.fromCharCode(65+cd)+') '+x[1][x[2]]+'</b><br>'+x[3]}
+}
+
+function stats(){
+ let a=0,h=0,m=0;
+ order.forEach(qi=>{let s=state[qi];if(s&&s.sel!==null){a++;s.ok?h++:m++}});
+ document.getElementById('h').textContent=h;document.getElementById('m').textContent=m;document.getElementById('a').textContent=a+'/'+total;
+ document.getElementById('score').textContent=(a?Math.round(h/a*100):0)+'%';
+ if(a===total&&total){
+   let nm=document.getElementById('name').value.trim()||'Alumno', pct=Math.round(h/total*100);
+   document.getElementById('sumtext').innerHTML='<b>'+nm+'</b>: '+h+' aciertos de '+total+'. Calificación: <b>'+pct+'%</b>.';
+   document.getElementById('summary').style.display='block';
+ }
+}
+
+function next(){if(active&&i<total-1){i++;render()}}
+function prev(){if(active&&i>0){i--;render()}}
+function unanswered(){
+ if(!active)return;
+ let p=order.findIndex(qi=>!state[qi]||state[qi].sel===null);
+ if(p>=0){i=p;render()}else alert('Ya contestaste todas las preguntas de este intento.');
+}
+</script></body></html>

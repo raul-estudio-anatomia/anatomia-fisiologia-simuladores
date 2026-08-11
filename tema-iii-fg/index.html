@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Simulador Tema III - Apartados F y G</title>
+<style>
+:root{--bg:#f3f6fa;--card:#fff;--ink:#1f2937;--muted:#64748b;--line:#dbe3ec;--blue:#2563eb}
+*{box-sizing:border-box} body{font-family:Arial,sans-serif;background:var(--bg);color:var(--ink);margin:0}
+.w{max-width:920px;margin:auto;padding:20px} .c{background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px;margin-bottom:16px;box-shadow:0 4px 16px rgba(15,23,42,.04)}
+h1{margin:0 0 6px} .muted{color:var(--muted)} .setup{display:grid;grid-template-columns:2fr 1fr auto;gap:10px;margin-top:16px;align-items:end}
+label{font-size:13px;color:var(--muted);display:block;margin-bottom:5px} input,select{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:white;font-size:15px}
+.row{display:flex;gap:10px;justify-content:space-between;flex-wrap:wrap} button.a{border:0;border-radius:10px;padding:11px 15px;cursor:pointer;font-size:15px}
+.pri{background:var(--blue);color:white} .sec{background:#e8eef5;color:var(--ink)} .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px}
+.s{background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:10px;text-align:center} .s b{font-size:22px;display:block}
+.bar{height:9px;background:#e5e7eb;border-radius:99px;overflow:hidden;margin:16px 0} .bar div{height:100%;background:var(--blue)}
+.q{font-size:21px;font-weight:700;line-height:1.35;margin:12px 0} .o{display:block;width:100%;text-align:left;padding:13px;margin:9px 0;border-radius:10px;border:1px solid var(--line);background:#f8fafc;cursor:pointer}
+.o.good{background:#e8f7ef;border-color:#8fd1aa} .o.bad{background:#fdecec;border-color:#e5a0a0} .fb{display:none;margin-top:15px;padding:14px;border-radius:10px;line-height:1.5}
+.fb.good{display:block;background:#e8f7ef} .fb.bad{display:block;background:#fdecec} .summary{display:none}
+@media(max-width:650px){.setup{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}.q{font-size:18px}}
+</style></head>
+<body><div class="w">
+<div class="c"><h1>Simulador de estudio — Tema III · Apartados F y G</h1>
+<div class="muted">Anatomía y Fisiología · banco de 44 reactivos · preguntas y opciones aleatorias</div>
+<div class="setup">
+<div><label for="name">Nombre del alumno</label><input id="name" placeholder="Escribe tu nombre"></div>
+<div><label for="count">Número de preguntas</label><select id="count"><option>10</option><option>20</option><option>30</option><option>40</option><option selected>44</option></select></div>
+<button class="a pri" onclick="startExam()">Iniciar / nuevo intento</button>
+</div>
+<div class="row" style="margin-top:12px"><span class="muted" id="student">Sin iniciar</span><button class="a sec" onclick="unanswered()">Ir a una no contestada</button></div>
+<div class="stats"><div class="s"><b id="h">0</b>Aciertos</div><div class="s"><b id="m">0</b>Errores</div><div class="s"><b id="a">0/0</b>Contestadas</div><div class="s"><b id="score">0%</b>Calificación</div></div></div>
+
+<div class="c">
+<div class="row muted"><span id="n">Selecciona el número de preguntas e inicia.</span><span id="orig"></span></div>
+<div class="bar"><div id="bar" style="width:0"></div></div>
+<div id="q" class="q">El simulador elegirá preguntas al azar del banco de 44 reactivos.</div>
+<div id="opts"></div><div id="fb" class="fb"></div>
+<div class="row" style="margin-top:16px"><button class="a sec" onclick="prev()">← Anterior</button><button class="a pri" onclick="next()">Siguiente →</button></div>
+</div>
+
+<div class="c summary" id="summary"><h2>Resultado del intento</h2><p id="sumtext"></p></div>
+</div>
+
+<script>
+const Q=[["¿Cuál es el principal componente estructural de la membrana plasmática?", ["Proteínas", "Ácidos nucleicos", "Bicapa de fosfolípidos", "Colágeno"], 2, "La bicapa de fosfolípidos constituye la base estructural de la membrana plasmática."], ["¿Cuál es la principal función de la membrana plasmática?", ["Producir ATP", "Regular el intercambio de sustancias entre la célula y el medio", "Sintetizar proteínas", "Almacenar ADN"], 1, "La membrana regula selectivamente la entrada y salida de sustancias."], ["El modelo que describe la estructura de la membrana plasmática se denomina:", ["Modelo de mosaico fluido", "Modelo atómico", "Modelo celular", "Modelo osmótico"], 0, "La estructura de la membrana se describe mediante el modelo de mosaico fluido."], ["Las proteínas integrales de la membrana participan principalmente en:", ["Almacenar calcio", "Transporte y comunicación celular", "Sintetizar ADN", "Formar ribosomas"], 1, "Las proteínas integrales pueden funcionar como canales, transportadores, receptores y enzimas."], ["¿Cuál es la función principal del glucocáliz?", ["Producir ATP", "Proteger la superficie celular y participar en el reconocimiento celular", "Sintetizar proteínas", "Formar ADN"], 1, "El glucocáliz protege la superficie celular y participa en reconocimiento y adhesión."], ["La membrana plasmática se caracteriza por ser:", ["Totalmente permeable", "Impermeable", "Selectivamente permeable", "Rígida"], 2, "La membrana permite el paso de algunas sustancias y restringe el de otras."], ["El transporte pasivo se caracteriza porque:", ["Requiere ATP", "Ocurre en contra del gradiente de concentración", "No requiere gasto de energía", "Sólo ocurre mediante proteínas transportadoras"], 2, "El transporte pasivo no requiere gasto directo de ATP."], ["La difusión simple consiste en el movimiento de sustancias:", ["De menor a mayor concentración", "De mayor a menor concentración", "Mediante bombas de membrana", "Utilizando ATP"], 1, "En la difusión simple las sustancias se mueven a favor de su gradiente."], ["¿Cuál de las siguientes sustancias atraviesa fácilmente la membrana plasmática por difusión simple?", ["Sodio", "Potasio", "Oxígeno", "Glucosa"], 2, "El oxígeno, por ser pequeño y no polar, puede atravesar directamente la bicapa lipídica."], ["La difusión facilitada requiere la participación de:", ["ATP", "Canales o proteínas transportadoras", "Lisosomas", "Ribosomas"], 1, "La difusión facilitada utiliza proteínas de membrana, aunque no requiere ATP."], ["¿Cuál de las siguientes sustancias ingresa con mayor frecuencia mediante difusión facilitada?", ["Oxígeno", "Dióxido de carbono", "Glucosa", "Nitrógeno"], 2, "La glucosa utiliza proteínas transportadoras para atravesar la membrana en muchos tejidos."], ["La ósmosis corresponde al movimiento de:", ["Glucosa", "Sodio", "Agua", "Proteínas"], 2, "La ósmosis es el movimiento neto de agua a través de una membrana selectivamente permeable."], ["Durante la ósmosis, el agua se desplaza hacia el sitio donde existe:", ["Menor concentración de solutos", "Mayor concentración de agua", "Mayor concentración de solutos", "Igual concentración de solutos"], 2, "El agua se desplaza netamente hacia el compartimento con mayor concentración efectiva de solutos."], ["La filtración ocurre principalmente debido a diferencias de:", ["Temperatura", "Presión", "pH", "ATP"], 1, "La filtración depende de diferencias de presión a través de una membrana."], ["El transporte activo requiere:", ["Difusión", "ATP", "Agua", "Oxígeno"], 1, "El transporte activo utiliza energía, frecuentemente proveniente del ATP."], ["Durante el transporte activo, las sustancias se desplazan:", ["De mayor a menor concentración", "Siguiendo el gradiente", "En contra del gradiente de concentración", "Sólo hacia el interior celular"], 2, "El transporte activo puede mover sustancias en contra de sus gradientes electroquímicos."], ["La bomba sodio-potasio transporta en cada ciclo:", ["2 Na⁺ hacia afuera y 3 K⁺ hacia adentro", "3 Na⁺ hacia afuera y 2 K⁺ hacia adentro", "3 K⁺ hacia afuera y 2 Na⁺ hacia adentro", "Igual cantidad de sodio y potasio"], 1, "La Na⁺/K⁺-ATPasa expulsa 3 Na⁺ e introduce 2 K⁺ por ciclo."], ["La función principal de la bomba sodio-potasio es:", ["Sintetizar ATP", "Mantener los gradientes de sodio y potasio a ambos lados de la membrana", "Producir glucosa", "Formar proteínas"], 1, "La bomba ayuda a mantener los gradientes de Na⁺ y K⁺ esenciales para el potencial de membrana."], ["¿Cómo se denomina el proceso mediante el cual la célula incorpora partículas del medio externo?", ["Exocitosis", "Endocitosis", "Difusión", "Filtración"], 1, "La endocitosis introduce materiales en la célula mediante vesículas."], ["¿Cuál es el proceso mediante el cual la célula libera sustancias al espacio extracelular?", ["Ósmosis", "Difusión", "Exocitosis", "Filtración"], 2, "La exocitosis libera sustancias cuando vesículas se fusionan con la membrana plasmática."], ["La fagocitosis es un tipo de:", ["Difusión facilitada", "Transporte activo", "Endocitosis", "Filtración"], 2, "La fagocitosis es una forma de endocitosis para incorporar partículas grandes."], ["La pinocitosis consiste en:", ["Incorporar líquidos y sustancias disueltas mediante vesículas", "Expulsar proteínas", "Transportar sodio", "Sintetizar membrana"], 0, "La pinocitosis incorpora líquido extracelular y solutos mediante pequeñas vesículas."], ["¿Cuál de los siguientes mecanismos de transporte requiere ATP?", ["Difusión simple", "Ósmosis", "Difusión facilitada", "Bomba sodio-potasio"], 3, "La bomba Na⁺/K⁺ utiliza directamente ATP."], ["El transporte de oxígeno desde los alvéolos hacia la sangre ocurre principalmente por:", ["Transporte activo", "Endocitosis", "Difusión simple", "Exocitosis"], 2, "El oxígeno se desplaza a favor de su gradiente por difusión simple."], ["Durante la administración intravenosa de soluciones, el conocimiento de la ósmosis es importante porque el agua se mueve:", ["Siempre hacia el interior de la célula", "Desde la solución con menor concentración de solutos hacia la de mayor concentración de solutos", "Solamente mediante proteínas transportadoras", "Únicamente cuando existe ATP"], 1, "El agua se desplaza por ósmosis hacia el compartimento con mayor concentración efectiva de solutos."], ["¿Cómo se denomina la diferencia de carga eléctrica que existe entre el interior y el exterior de una célula en reposo?", ["Potencial de acción", "Potencial de reposo", "Despolarización", "Repolarización"], 1, "El potencial de reposo es la diferencia de carga eléctrica a ambos lados de la membrana cuando la célula no está siendo estimulada."], ["En una neurona en reposo, el interior de la célula presenta una carga:", ["Positiva", "Neutra", "Negativa", "Variable"], 2, "En reposo, el interior de la neurona es eléctricamente más negativo que el exterior."], ["¿Cuál es el valor aproximado del potencial de reposo de una neurona?", ["+30 mV", "0 mV", "-70 mV", "-10 mV"], 2, "El potencial de reposo de una neurona es aproximadamente de -70 mV."], ["El potencial de reposo depende principalmente de:", ["La concentración de glucosa", "La distribución desigual de sodio y potasio a ambos lados de la membrana", "La concentración de calcio en los huesos", "La cantidad de agua intracelular"], 1, "La distribución desigual de Na⁺ y K⁺ a ambos lados de la membrana contribuye de manera fundamental al potencial de reposo."], ["La despolarización ocurre cuando:", ["El interior celular se vuelve más negativo", "El interior celular se vuelve menos negativo debido a la entrada de sodio", "Sale agua de la célula", "Disminuye la concentración de potasio extracelular"], 1, "Durante la despolarización se abren canales de Na⁺ y entra sodio, haciendo que el potencial de membrana sea menos negativo y luego positivo."], ["¿Qué ion ingresa principalmente a la célula durante la despolarización?", ["Potasio", "Calcio", "Sodio", "Cloro"], 2, "En las neuronas, la fase ascendente del potencial de acción se debe principalmente a la entrada rápida de Na⁺."], ["Durante la despolarización, el interior de la célula adquiere una carga:", ["Más negativa", "Positiva", "Igual al exterior", "Neutra"], 1, "La entrada rápida de Na⁺ puede invertir transitoriamente la polaridad de la membrana y hacer positivo el interior celular."], ["La repolarización se caracteriza por:", ["Entrada masiva de sodio", "Salida de potasio de la célula", "Entrada de glucosa", "Salida de calcio"], 1, "La repolarización ocurre principalmente por la salida de K⁺, que devuelve el potencial de membrana hacia valores negativos."], ["¿Qué ion sale principalmente de la célula durante la repolarización?", ["Sodio", "Cloro", "Potasio", "Calcio"], 2, "La apertura de canales de K⁺ permite la salida de potasio durante la repolarización."], ["La hiperpolarización ocurre cuando:", ["El potencial de membrana se hace más positivo que en reposo", "El potencial de membrana se vuelve más negativo que el potencial de reposo", "Se abren canales de sodio", "Se detiene la bomba sodio-potasio"], 1, "La hiperpolarización es un descenso transitorio del potencial de membrana por debajo del valor de reposo."], ["La hiperpolarización se produce porque:", ["Continúa la salida de potasio después de la repolarización", "Entra una gran cantidad de sodio", "Entra glucosa", "Disminuye el ATP"], 0, "Los canales de K⁺ pueden permanecer abiertos brevemente, permitiendo una salida adicional de potasio y produciendo hiperpolarización."], ["¿Cuál es la secuencia correcta de los eventos del potencial de acción?", ["Repolarización → Despolarización → Potencial de reposo → Hiperpolarización", "Potencial de reposo → Despolarización → Repolarización → Hiperpolarización", "Potencial de reposo → Hiperpolarización → Despolarización → Repolarización", "Despolarización → Potencial de reposo → Repolarización → Hiperpolarización"], 1, "La secuencia básica es reposo, despolarización, repolarización y una breve hiperpolarización antes del retorno al reposo."], ["¿Cuál estructura del organismo utiliza el potencial de acción para transmitir información?", ["Tejido adiposo", "Neuronas", "Cartílago", "Tejido óseo"], 1, "Las neuronas generan y conducen potenciales de acción para transmitir información."], ["El potencial de acción permite principalmente:", ["Sintetizar proteínas", "Conducir impulsos nerviosos", "Producir glucosa", "Formar eritrocitos"], 1, "El potencial de acción constituye la base eléctrica de la conducción del impulso nervioso."], ["La contracción del músculo esquelético depende directamente de:", ["La síntesis de proteínas", "La generación de potenciales de acción", "La filtración glomerular", "La digestión intracelular"], 1, "Los potenciales de acción de la fibra muscular desencadenan los procesos que conducen a la contracción."], ["¿Cuál mecanismo es indispensable para restablecer los gradientes de sodio y potasio después de repetidos potenciales de acción?", ["Difusión simple", "Ósmosis", "Bomba sodio-potasio", "Filtración"], 2, "La Na⁺/K⁺-ATPasa mantiene y restablece los gradientes de Na⁺ y K⁺ necesarios para la excitabilidad celular."], ["¿Qué ocurriría si una neurona fuera incapaz de generar potenciales de acción?", ["Aumentaría la síntesis de proteínas", "No podría transmitir impulsos nerviosos", "Incrementaría la producción de ATP", "Aumentaría la difusión facilitada"], 1, "Sin potenciales de acción, una neurona no puede propagar normalmente impulsos nerviosos a distancia."], ["El potencial de acción es un fenómeno característico de células:", ["Excitables", "Epiteliales", "Adiposas", "Cartilaginosas"], 0, "Las neuronas y las fibras musculares son células excitables capaces de generar potenciales de acción."], ["La conducción del impulso nervioso depende principalmente del movimiento de:", ["Glucosa y proteínas", "Sodio y potasio", "Agua y calcio", "Colágeno y elastina"], 1, "El movimiento de Na⁺ y K⁺ a través de la membrana es fundamental para generar y propagar el potencial de acción."]];
+let order=[],i=0,state={},active=false,total=0;
+
+function sh(a){for(let x=a.length-1;x>0;x--){let y=Math.floor(Math.random()*(x+1));[a[x],a[y]]=[a[y],a[x]]}return a}
+
+function startExam(){
+ let nm=document.getElementById('name').value.trim()||'Alumno';
+ total=Math.min(parseInt(document.getElementById('count').value,10),Q.length);
+ order=sh([...Q.keys()]).slice(0,total); i=0;state={};active=true;
+ document.getElementById('student').textContent='Alumno: '+nm+' · '+total+' preguntas';
+ document.getElementById('summary').style.display='none'; render();
+}
+
+function render(){
+ if(!active)return;
+ let qi=order[i],x=Q[qi];
+ document.getElementById('n').textContent='Pregunta '+(i+1)+' de '+total;
+ document.getElementById('orig').textContent='Banco '+(qi+1)+'/'+Q.length;
+ document.getElementById('bar').style.width=((i+1)/total*100)+'%';
+ document.getElementById('q').textContent=x[0];
+ if(!state[qi])state[qi]={order:sh(x[1].map((t,j)=>[t,j])),sel:null,ok:null};
+ let s=state[qi], box=document.getElementById('opts');box.innerHTML='';
+ s.order.forEach((z,j)=>{
+   let b=document.createElement('button');b.className='o';b.textContent=String.fromCharCode(65+j)+') '+z[0];
+   if(s.sel!==null){b.disabled=true;if(z[1]===x[2])b.classList.add('good');if(j===s.sel&&z[1]!==x[2])b.classList.add('bad')}
+   else b.onclick=()=>answer(j,z[1]);
+   box.appendChild(b);
+ });
+ feed(qi); stats();
+}
+
+function answer(j,original){
+ let qi=order[i],x=Q[qi]; state[qi].sel=j; state[qi].ok=(original===x[2]); render();
+}
+
+function feed(qi){
+ let f=document.getElementById('fb'),s=state[qi],x=Q[qi];
+ if(s.sel===null){f.style.display='none';f.className='fb';f.innerHTML='';return}
+ f.style.display='block';
+ if(s.ok){f.className='fb good';f.innerHTML='<b>✓ Correcto.</b><br>'+x[3]}
+ else{let cd=s.order.findIndex(z=>z[1]===x[2]);f.className='fb bad';f.innerHTML='<b>✗ Incorrecto.</b> Respuesta correcta: <b>'+String.fromCharCode(65+cd)+') '+x[1][x[2]]+'</b><br>'+x[3]}
+}
+
+function stats(){
+ let a=0,h=0,m=0;
+ order.forEach(qi=>{let s=state[qi];if(s&&s.sel!==null){a++;s.ok?h++:m++}});
+ document.getElementById('h').textContent=h;document.getElementById('m').textContent=m;document.getElementById('a').textContent=a+'/'+total;
+ document.getElementById('score').textContent=(a?Math.round(h/a*100):0)+'%';
+ if(a===total&&total){
+   let nm=document.getElementById('name').value.trim()||'Alumno', pct=Math.round(h/total*100);
+   document.getElementById('sumtext').innerHTML='<b>'+nm+'</b>: '+h+' aciertos de '+total+'. Calificación: <b>'+pct+'%</b>.';
+   document.getElementById('summary').style.display='block';
+ }
+}
+
+function next(){if(active&&i<total-1){i++;render()}}
+function prev(){if(active&&i>0){i--;render()}}
+function unanswered(){
+ if(!active)return;
+ let p=order.findIndex(qi=>!state[qi]||state[qi].sel===null);
+ if(p>=0){i=p;render()}else alert('Ya contestaste todas las preguntas de este intento.');
+}
+</script></body></html>

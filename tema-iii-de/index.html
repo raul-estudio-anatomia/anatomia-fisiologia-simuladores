@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Simulador Tema III - Apartados D y E</title>
+<style>
+:root{--bg:#f3f6fa;--card:#fff;--ink:#1f2937;--muted:#64748b;--line:#dbe3ec;--blue:#2563eb}
+*{box-sizing:border-box} body{font-family:Arial,sans-serif;background:var(--bg);color:var(--ink);margin:0}
+.w{max-width:920px;margin:auto;padding:20px} .c{background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px;margin-bottom:16px;box-shadow:0 4px 16px rgba(15,23,42,.04)}
+h1{margin:0 0 6px} .muted{color:var(--muted)} .setup{display:grid;grid-template-columns:2fr 1fr auto;gap:10px;margin-top:16px;align-items:end}
+label{font-size:13px;color:var(--muted);display:block;margin-bottom:5px} input,select{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:white;font-size:15px}
+.row{display:flex;gap:10px;justify-content:space-between;flex-wrap:wrap} button.a{border:0;border-radius:10px;padding:11px 15px;cursor:pointer;font-size:15px}
+.pri{background:var(--blue);color:white} .sec{background:#e8eef5;color:var(--ink)} .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px}
+.s{background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:10px;text-align:center} .s b{font-size:22px;display:block}
+.bar{height:9px;background:#e5e7eb;border-radius:99px;overflow:hidden;margin:16px 0} .bar div{height:100%;background:var(--blue)}
+.q{font-size:21px;font-weight:700;line-height:1.35;margin:12px 0} .o{display:block;width:100%;text-align:left;padding:13px;margin:9px 0;border-radius:10px;border:1px solid var(--line);background:#f8fafc;cursor:pointer}
+.o.good{background:#e8f7ef;border-color:#8fd1aa} .o.bad{background:#fdecec;border-color:#e5a0a0} .fb{display:none;margin-top:15px;padding:14px;border-radius:10px;line-height:1.5}
+.fb.good{display:block;background:#e8f7ef} .fb.bad{display:block;background:#fdecec} .summary{display:none}
+@media(max-width:650px){.setup{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}.q{font-size:18px}}
+</style></head>
+<body><div class="w">
+<div class="c"><h1>Simulador de estudio — Tema III · Apartados D y E</h1>
+<div class="muted">Anatomía y Fisiología · banco de 42 reactivos · preguntas y opciones aleatorias</div>
+<div class="setup">
+<div><label for="name">Nombre del alumno</label><input id="name" placeholder="Escribe tu nombre"></div>
+<div><label for="count">Número de preguntas</label><select id="count"><option>10</option><option>20</option><option>30</option><option>40</option><option selected>42</option></select></div>
+<button class="a pri" onclick="startExam()">Iniciar / nuevo intento</button>
+</div>
+<div class="row" style="margin-top:12px"><span class="muted" id="student">Sin iniciar</span><button class="a sec" onclick="unanswered()">Ir a una no contestada</button></div>
+<div class="stats"><div class="s"><b id="h">0</b>Aciertos</div><div class="s"><b id="m">0</b>Errores</div><div class="s"><b id="a">0/0</b>Contestadas</div><div class="s"><b id="score">0%</b>Calificación</div></div></div>
+
+<div class="c">
+<div class="row muted"><span id="n">Selecciona el número de preguntas e inicia.</span><span id="orig"></span></div>
+<div class="bar"><div id="bar" style="width:0"></div></div>
+<div id="q" class="q">El simulador elegirá preguntas al azar del banco de 42 reactivos.</div>
+<div id="opts"></div><div id="fb" class="fb"></div>
+<div class="row" style="margin-top:16px"><button class="a sec" onclick="prev()">← Anterior</button><button class="a pri" onclick="next()">Siguiente →</button></div>
+</div>
+
+<div class="c summary" id="summary"><h2>Resultado del intento</h2><p id="sumtext"></p></div>
+</div>
+
+<script>
+const Q=[["¿Cuál es la principal función del tejido epitelial?", ["Producir movimiento", "Recibir impulsos nerviosos", "Cubrir superficies corporales y revestir cavidades", "Transportar oxígeno"], 2, "El tejido epitelial recubre superficies, reviste cavidades y participa en la formación de glándulas."], ["¿Cuál es una característica del tejido epitelial?", ["Posee abundante matriz extracelular", "Es avascular", "Está formado principalmente por fibras de colágeno", "Presenta abundantes vasos sanguíneos"], 1, "El tejido epitelial carece de vasos sanguíneos."], ["¿Qué tipo de tejido forma las glándulas del organismo?", ["Nervioso", "Muscular", "Epitelial", "Conectivo"], 2, "Las glándulas se originan a partir de tejido epitelial."], ["¿Cuál es la función principal del epitelio simple plano presente en los alvéolos pulmonares?", ["Protección", "Contracción", "Intercambio de sustancias", "Producción de hormonas"], 2, "Su delgadez facilita el intercambio rápido de gases."], ["¿Cuál es la principal función del tejido conectivo?", ["Producir impulsos nerviosos", "Unir, sostener y proteger los órganos", "Secretar hormonas", "Realizar la digestión"], 1, "El tejido conectivo brinda unión, soporte y protección."], ["¿Cuál de los siguientes tejidos pertenece al tejido conectivo especializado?", ["Epitelio cilíndrico", "Tejido óseo", "Músculo esquelético", "Epitelio cúbico"], 1, "El tejido óseo es un tipo especializado de tejido conectivo."], ["La sangre se clasifica como un tejido:", ["Epitelial", "Muscular", "Nervioso", "Conectivo"], 3, "La sangre se considera tejido conectivo especializado con una matriz extracelular líquida llamada plasma."], ["¿Cuál es la proteína fibrosa más abundante del tejido conectivo?", ["Actina", "Miosina", "Colágeno", "Queratina"], 2, "El colágeno es una proteína fibrosa muy abundante que aporta resistencia al tejido conectivo."], ["¿Cuál es la función principal del tejido muscular?", ["Secreción", "Protección", "Contracción para producir movimiento", "Transporte de oxígeno"], 2, "La propiedad fundamental del tejido muscular es la contracción."], ["¿Cuál de los siguientes músculos es de control voluntario?", ["Cardíaco", "Liso", "Esquelético", "Visceral"], 2, "El músculo esquelético se encuentra principalmente bajo control voluntario."], ["¿Qué tipo de músculo forma la pared del corazón?", ["Esquelético", "Cardíaco", "Liso", "Estriado voluntario"], 1, "El miocardio está formado por tejido muscular cardíaco."], ["¿Qué tipo de músculo se encuentra en la pared del intestino?", ["Esquelético", "Cardíaco", "Liso", "Estriado voluntario"], 2, "Las paredes del tubo digestivo contienen músculo liso."], ["¿Cuál de los siguientes tejidos musculares presenta estriaciones y control involuntario?", ["Esquelético", "Liso", "Cardíaco", "Tendinoso"], 2, "El músculo cardíaco es estriado y de control involuntario."], ["¿Cuál es la función principal del tejido nervioso?", ["Producir hormonas", "Almacenar energía", "Detectar estímulos y conducir impulsos nerviosos", "Formar tendones"], 2, "El tejido nervioso recibe estímulos, procesa información y conduce señales eléctricas."], ["¿Cuál es la unidad funcional del tejido nervioso?", ["Osteocito", "Fibroblasto", "Neurona", "Condrocito"], 2, "La neurona es la célula especializada en recibir y transmitir señales nerviosas."], ["Además de las neuronas, el tejido nervioso está formado por:", ["Eritrocitos", "Células gliales", "Condrocitos", "Osteoblastos"], 1, "Las células gliales brindan soporte y protección a las neuronas."], ["¿Cuál de los siguientes tejidos posee la capacidad de generar y conducir impulsos eléctricos?", ["Epitelial", "Conectivo", "Nervioso", "Adiposo"], 2, "La excitabilidad y la conductividad son características esenciales del tejido nervioso."], ["¿Cuál de los siguientes tejidos presenta escasa matriz extracelular y células muy unidas entre sí?", ["Conectivo", "Epitelial", "Cartilaginoso", "Óseo"], 1, "El tejido epitelial está formado por células estrechamente unidas y poca matriz extracelular."], ["¿Qué tejido proporciona soporte estructural y participa en la reparación de los tejidos lesionados?", ["Muscular", "Nervioso", "Conectivo", "Epitelial"], 2, "El tejido conectivo interviene en sostén, protección y reparación."], ["El movimiento de los miembros superiores e inferiores depende principalmente del tejido:", ["Epitelial", "Nervioso", "Muscular esquelético", "Cartilaginoso"], 2, "El músculo esquelético se une a los huesos y produce gran parte del movimiento voluntario."], ["¿Qué tejido forma la epidermis de la piel?", ["Conectivo", "Muscular", "Epitelial", "Nervioso"], 2, "La epidermis está formada por epitelio estratificado plano queratinizado."], ["¿Cuál de los cuatro tejidos básicos del organismo participa principalmente en la coordinación y comunicación entre órganos?", ["Muscular", "Conectivo", "Nervioso", "Epitelial"], 2, "El tejido nervioso permite comunicación y coordinación rápida mediante señales eléctricas."], ["¿Qué es un órgano?", ["Conjunto de células iguales", "Conjunto de órganos que realizan una función común", "Estructura formada por dos o más tipos de tejidos que realizan una función específica", "Unidad funcional del organismo"], 2, "Un órgano está constituido por dos o más tipos de tejidos organizados para cumplir funciones específicas."], ["¿Cuál de los siguientes es un órgano macizo?", ["Estómago", "Intestino delgado", "Hígado", "Vejiga urinaria"], 2, "El hígado es un órgano sólido o macizo."], ["¿Cuál de los siguientes corresponde a un órgano hueco?", ["Bazo", "Riñón", "Estómago", "Páncreas"], 2, "El estómago posee una luz o cavidad interna."], ["¿Cuál de los siguientes órganos es considerado hueco?", ["Pulmón", "Hígado", "Vesícula biliar", "Tiroides"], 2, "La vesícula biliar posee una cavidad interna donde almacena bilis."], ["¿Cómo se denomina el tejido que realiza la función principal de un órgano?", ["Cápsula", "Estroma", "Parénquima", "Serosa"], 2, "El parénquima corresponde al tejido funcional específico del órgano."], ["El estroma de un órgano está constituido principalmente por:", ["Tejido nervioso", "Tejido conectivo de sostén", "Epitelio de revestimiento", "Músculo esquelético"], 1, "El estroma corresponde principalmente al tejido de sostén del órgano."], ["¿Cuál es la principal función del estroma?", ["Realizar la función específica del órgano", "Producir hormonas", "Brindar sostén y soporte al órgano", "Generar impulsos nerviosos"], 2, "El estroma proporciona soporte estructural al parénquima."], ["En el hígado, los hepatocitos forman el:", ["Estroma", "Parénquima", "Mesenterio", "Endotelio"], 1, "Los hepatocitos son las células funcionales principales del hígado y forman su parénquima."], ["¿Cuál es la función principal del sistema tegumentario?", ["Regular el equilibrio ácido-base", "Proteger al organismo del medio externo", "Producir eritrocitos", "Transportar oxígeno"], 1, "El sistema tegumentario protege al organismo del medio externo."], ["¿Qué sistema proporciona soporte, protección y sirve como reserva de minerales?", ["Sistema muscular", "Sistema óseo", "Sistema digestivo", "Sistema endocrino"], 1, "El sistema óseo brinda sostén, protege órganos y almacena minerales."], ["¿Cuál es la función principal del sistema muscular?", ["Filtrar la sangre", "Producir hormonas", "Generar movimiento y mantener la postura", "Producir células sanguíneas"], 2, "El sistema muscular permite movimiento y ayuda a mantener la postura."], ["¿Qué sistema coordina e integra las funciones del organismo mediante impulsos eléctricos?", ["Sistema endocrino", "Sistema nervioso", "Sistema respiratorio", "Sistema digestivo"], 1, "El sistema nervioso coordina respuestas rápidas mediante impulsos nerviosos."], ["¿Qué sistema regula las funciones corporales mediante la secreción de hormonas?", ["Sistema linfático", "Sistema muscular", "Sistema endocrino", "Sistema urinario"], 2, "El sistema endocrino regula múltiples funciones mediante hormonas."], ["¿Cuál es la principal función del sistema cardiovascular?", ["Producir hormonas", "Transportar sangre, nutrientes, gases y productos de desecho", "Producir anticuerpos", "Regular la digestión"], 1, "El sistema cardiovascular transporta sangre y distribuye sustancias por el organismo."], ["¿Cuál sistema es responsable del intercambio de oxígeno y dióxido de carbono entre el organismo y el medio ambiente?", ["Digestivo", "Respiratorio", "Linfático", "Urinario"], 1, "El sistema respiratorio realiza el intercambio de oxígeno y dióxido de carbono."], ["¿Qué sistema transforma los alimentos en nutrientes que pueden ser absorbidos por el organismo?", ["Urinario", "Digestivo", "Nervioso", "Endocrino"], 1, "El sistema digestivo descompone los alimentos y permite la absorción de nutrientes."], ["¿Cuál sistema elimina los productos de desecho del metabolismo y contribuye al equilibrio de líquidos y electrolitos?", ["Linfático", "Respiratorio", "Urinario", "Muscular"], 2, "El sistema urinario elimina desechos y participa en la regulación de líquidos y electrolitos."], ["¿Qué sistema participa principalmente en la defensa del organismo contra microorganismos patógenos?", ["Digestivo", "Linfático e inmunitario", "Muscular", "Tegumentario"], 1, "El sistema linfático e inmunitario participa de manera central en la defensa frente a agentes patógenos."], ["¿Cuál es la función principal del sistema reproductor?", ["Mantener el equilibrio ácido-base", "Regular la presión arterial", "Asegurar la reproducción de la especie", "Transportar oxígeno"], 2, "El sistema reproductor produce gametos y permite la reproducción."], ["El conjunto de todos los sistemas del cuerpo humano funcionando de manera coordinada constituye un:", ["Tejido", "Órgano", "Organismo", "Aparato"], 2, "La integración de todos los sistemas constituye el organismo."]];
+let order=[],i=0,state={},active=false,total=0;
+
+function sh(a){for(let x=a.length-1;x>0;x--){let y=Math.floor(Math.random()*(x+1));[a[x],a[y]]=[a[y],a[x]]}return a}
+
+function startExam(){
+ let nm=document.getElementById('name').value.trim()||'Alumno';
+ total=Math.min(parseInt(document.getElementById('count').value,10),Q.length);
+ order=sh([...Q.keys()]).slice(0,total); i=0;state={};active=true;
+ document.getElementById('student').textContent='Alumno: '+nm+' · '+total+' preguntas';
+ document.getElementById('summary').style.display='none'; render();
+}
+
+function render(){
+ if(!active)return;
+ let qi=order[i],x=Q[qi];
+ document.getElementById('n').textContent='Pregunta '+(i+1)+' de '+total;
+ document.getElementById('orig').textContent='Banco '+(qi+1)+'/'+Q.length;
+ document.getElementById('bar').style.width=((i+1)/total*100)+'%';
+ document.getElementById('q').textContent=x[0];
+ if(!state[qi])state[qi]={order:sh(x[1].map((t,j)=>[t,j])),sel:null,ok:null};
+ let s=state[qi], box=document.getElementById('opts');box.innerHTML='';
+ s.order.forEach((z,j)=>{
+   let b=document.createElement('button');b.className='o';b.textContent=String.fromCharCode(65+j)+') '+z[0];
+   if(s.sel!==null){b.disabled=true;if(z[1]===x[2])b.classList.add('good');if(j===s.sel&&z[1]!==x[2])b.classList.add('bad')}
+   else b.onclick=()=>answer(j,z[1]);
+   box.appendChild(b);
+ });
+ feed(qi); stats();
+}
+
+function answer(j,original){
+ let qi=order[i],x=Q[qi]; state[qi].sel=j; state[qi].ok=(original===x[2]); render();
+}
+
+function feed(qi){
+ let f=document.getElementById('fb'),s=state[qi],x=Q[qi];
+ if(s.sel===null){f.style.display='none';f.className='fb';f.innerHTML='';return}
+ f.style.display='block';
+ if(s.ok){f.className='fb good';f.innerHTML='<b>✓ Correcto.</b><br>'+x[3]}
+ else{let cd=s.order.findIndex(z=>z[1]===x[2]);f.className='fb bad';f.innerHTML='<b>✗ Incorrecto.</b> Respuesta correcta: <b>'+String.fromCharCode(65+cd)+') '+x[1][x[2]]+'</b><br>'+x[3]}
+}
+
+function stats(){
+ let a=0,h=0,m=0;
+ order.forEach(qi=>{let s=state[qi];if(s&&s.sel!==null){a++;s.ok?h++:m++}});
+ document.getElementById('h').textContent=h;document.getElementById('m').textContent=m;document.getElementById('a').textContent=a+'/'+total;
+ document.getElementById('score').textContent=(a?Math.round(h/a*100):0)+'%';
+ if(a===total&&total){
+   let nm=document.getElementById('name').value.trim()||'Alumno', pct=Math.round(h/total*100);
+   document.getElementById('sumtext').innerHTML='<b>'+nm+'</b>: '+h+' aciertos de '+total+'. Calificación: <b>'+pct+'%</b>.';
+   document.getElementById('summary').style.display='block';
+ }
+}
+
+function next(){if(active&&i<total-1){i++;render()}}
+function prev(){if(active&&i>0){i--;render()}}
+function unanswered(){
+ if(!active)return;
+ let p=order.findIndex(qi=>!state[qi]||state[qi].sel===null);
+ if(p>=0){i=p;render()}else alert('Ya contestaste todas las preguntas de este intento.');
+}
+</script></body></html>

@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tercer Parcial — Bloque III: Aparato Reproductor Masculino</title>
+<style>
+:root{--bg:#f4f7fb;--card:#fff;--ink:#1f2937;--muted:#64748b;--line:#dbe3ec;--accent:#315ea8;--good:#e8f6ef;--bad:#fdecec}
+*{box-sizing:border-box}
+body{font-family:Arial,Helvetica,sans-serif;margin:0;background:var(--bg);color:var(--ink)}
+.wrap{max-width:920px;margin:auto;padding:20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;margin-bottom:16px;box-shadow:0 4px 16px rgba(15,23,42,.04)}
+h1{margin:0 0 6px}
+.muted{color:var(--muted)}
+.setup{display:grid;grid-template-columns:2fr 1fr auto;gap:10px;align-items:end;margin-top:16px}
+label{font-size:13px;color:var(--muted);display:block;margin-bottom:5px}
+input,select{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:white;font-size:15px}
+button{border:0;border-radius:10px;padding:11px 15px;cursor:pointer;font-size:15px}
+.primary{background:var(--accent);color:white}
+.secondary{background:#e8eef5;color:var(--ink)}
+.row{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px}
+.stat{background:#f8fafc;border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}
+.stat b{display:block;font-size:22px}
+.progress{height:9px;background:#e7edf4;border-radius:99px;overflow:hidden;margin:16px 0}
+.progress div{height:100%;background:var(--accent)}
+.question{font-size:21px;font-weight:700;line-height:1.4;margin:12px 0 18px}
+.option{display:block;width:100%;text-align:left;padding:13px;margin:9px 0;border-radius:10px;border:1px solid var(--line);background:#f8fafc;cursor:pointer}
+.option.good{background:var(--good);border-color:#95cfb2}
+.option.bad{background:var(--bad);border-color:#e4a2a2}
+.feedback{display:none;margin-top:15px;padding:14px;border-radius:10px;line-height:1.5}
+.feedback.good{display:block;background:var(--good)}
+.feedback.bad{display:block;background:var(--bad)}
+.summary{display:none}
+@media(max-width:650px){
+  .setup{grid-template-columns:1fr}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .question{font-size:18px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div class="card">
+<h1>Tercer Parcial — Bloque III: Aparato Reproductor Masculino</h1>
+<div class="muted">Modo estudio con retroalimentación inmediata · banco de 20 reactivos · preguntas y opciones aleatorias</div>
+
+<div class="setup">
+<div>
+<label for="name">Nombre del alumno</label>
+<input id="name" placeholder="Escribe tu nombre">
+</div>
+<div>
+<label for="count">Número de preguntas</label>
+<select id="count"><option>10</option><option>15</option><option selected>20</option></select>
+</div>
+<button class="primary" onclick="startExam()">Iniciar / nuevo intento</button>
+</div>
+
+<div class="row" style="margin-top:12px">
+<span class="muted" id="student">Sin iniciar</span>
+<button class="secondary" onclick="goUnanswered()">Ir a una no contestada</button>
+</div>
+
+<div class="stats">
+<div class="stat"><b id="hits">0</b>Aciertos</div>
+<div class="stat"><b id="misses">0</b>Errores</div>
+<div class="stat"><b id="answered">0/0</b>Contestadas</div>
+<div class="stat"><b id="score">0%</b>Calificación</div>
+</div>
+</div>
+
+<div class="card">
+<div class="row muted">
+<span id="counter">Selecciona el número de preguntas e inicia.</span>
+<span id="bankid"></span>
+</div>
+<div class="progress"><div id="bar" style="width:0"></div></div>
+<div id="question" class="question">El simulador elegirá preguntas al azar.</div>
+<div id="options"></div>
+<div id="feedback" class="feedback"></div>
+
+<div class="row" style="margin-top:16px">
+<button class="secondary" onclick="prevQuestion()">← Anterior</button>
+<button class="primary" onclick="nextQuestion()">Siguiente →</button>
+</div>
+</div>
+
+<div class="card summary" id="summary">
+<h2>Resultado del intento</h2>
+<p id="summaryText"></p>
+</div>
+
+</div>
+
+<script>
+const BANK = [["¿Cuál es la función principal del aparato reproductor masculino?", ["Regular el metabolismo corporal.", "Producir, almacenar y transportar espermatozoides, además de secretar hormonas sexuales masculinas.", "Filtrar la sangre y eliminar sustancias de desecho.", "Regular la temperatura corporal."], 1, "El aparato reproductor masculino produce los gametos masculinos, los transporta hacia el exterior y secreta testosterona, hormona indispensable para la función reproductora y el desarrollo sexual."], ["¿Cuáles son las gónadas masculinas?", ["Epidídimos.", "Testículos.", "Vesículas seminales.", "Próstata."], 1, "Los testículos son las gónadas masculinas y tienen funciones exocrinas, al producir espermatozoides, y endocrinas, al producir testosterona."], ["¿En qué estructura se lleva a cabo la espermatogénesis?", ["Epidídimo.", "Conducto deferente.", "Túbulos seminíferos.", "Próstata."], 2, "La espermatogénesis ocurre en los túbulos seminíferos de los testículos, donde se forman los espermatozoides."], ["¿Cuál es la función principal del epidídimo?", ["Secretar testosterona.", "Madurar y almacenar temporalmente los espermatozoides.", "Producir líquido seminal.", "Formar la uretra."], 1, "En el epidídimo los espermatozoides adquieren movilidad, completan su maduración y permanecen almacenados hasta la eyaculación."], ["¿Cuál es el recorrido correcto que siguen los espermatozoides desde su formación hasta el epidídimo?", ["Conducto deferente → túbulos seminíferos → epidídimo.", "Túbulos seminíferos → epidídimo.", "Epidídimo → uretra → conducto deferente.", "Testículo → próstata → epidídimo."], 1, "Los espermatozoides se forman en los túbulos seminíferos y posteriormente pasan al epidídimo para completar su maduración."], ["¿Cuál es la función principal del conducto deferente?", ["Producir espermatozoides.", "Transportar los espermatozoides desde el epidídimo hacia los conductos eyaculadores.", "Producir testosterona.", "Secretar líquido prostático."], 1, "El conducto deferente es un conducto muscular encargado del transporte de los espermatozoides durante la eyaculación."], ["¿Qué glándula produce aproximadamente la mayor parte del líquido seminal?", ["Próstata.", "Glándulas bulbouretrales.", "Vesículas seminales.", "Testículos."], 2, "Las vesículas seminales producen aproximadamente el 60 % del volumen del semen y secretan un líquido rico en fructosa que nutre a los espermatozoides."], ["¿Cuál es la principal función de las vesículas seminales?", ["Almacenar espermatozoides.", "Secretar un líquido rico en fructosa que forma parte del semen.", "Producir testosterona.", "Regular la erección."], 1, "La fructosa constituye una fuente importante de energía para los espermatozoides y favorece su supervivencia."], ["¿Cuál es la función principal de la próstata?", ["Almacenar espermatozoides.", "Secretar líquido prostático que forma parte del semen.", "Regular la temperatura testicular.", "Producir testosterona."], 1, "La próstata produce un líquido ligeramente alcalino que favorece la movilidad y viabilidad de los espermatozoides."], ["¿Cuál es la función principal de las glándulas bulbouretrales (de Cowper)?", ["Producir testosterona.", "Secretar un líquido lubricante que neutraliza parcialmente la acidez de la uretra.", "Formar espermatozoides.", "Almacenar semen."], 1, "Las glándulas bulbouretrales producen el líquido preeyaculatorio, que lubrica la uretra y ayuda a neutralizar su acidez."], ["¿Cuál es la principal función del escroto?", ["Almacenar el semen.", "Mantener los testículos a una temperatura adecuada para la espermatogénesis.", "Producir testosterona.", "Transportar espermatozoides."], 1, "El escroto mantiene los testículos aproximadamente 2–3 °C por debajo de la temperatura corporal, condición indispensable para la producción normal de espermatozoides."], ["¿Qué músculo participa elevando o descendiendo los testículos para ayudar a regular su temperatura?", ["Detrusor.", "Cremáster.", "Esfínter uretral.", "Diafragma."], 1, "El músculo cremáster acerca o aleja los testículos del cuerpo para colaborar en la termorregulación testicular."], ["¿Qué células producen la testosterona en los testículos?", ["Células de Sertoli.", "Células de Leydig.", "Espermátidas.", "Espermatocitos."], 1, "Las células intersticiales o de Leydig sintetizan y secretan testosterona."], ["¿Cuál es la función principal de las células de Sertoli?", ["Secretar testosterona.", "Brindar soporte y nutrición a las células germinales durante la espermatogénesis.", "Producir líquido seminal.", "Transportar espermatozoides."], 1, "Las células de Sertoli sostienen, protegen y participan en el desarrollo de los espermatozoides."], ["¿Cuál es la principal función de la testosterona?", ["Regular la glucosa sanguínea.", "Favorecer el desarrollo y mantenimiento de los caracteres sexuales masculinos y la espermatogénesis.", "Disminuir la presión arterial.", "Regular la filtración renal."], 1, "La testosterona participa en el desarrollo de los órganos reproductores, los caracteres sexuales secundarios y el mantenimiento de la producción de espermatozoides."], ["¿Cuáles son las tres porciones de la uretra masculina?", ["Cervical, prostática y esponjosa.", "Prostática, membranosa y esponjosa.", "Membranosa, pélvica y peneana.", "Prostática, ureteral y esponjosa."], 1, "Anatómicamente, la uretra masculina se divide en porción prostática, membranosa y esponjosa."], ["¿Qué estructura del pene rodea a la uretra esponjosa?", ["Cuerpo cavernoso.", "Cuerpo esponjoso.", "Escroto.", "Conducto deferente."], 1, "El cuerpo esponjoso rodea la uretra esponjosa y evita su colapso durante la erección."], ["¿Cuántos cuerpos cavernosos forman parte del pene?", ["Uno.", "Dos.", "Tres.", "Cuatro."], 1, "El pene está constituido por dos cuerpos cavernosos y un cuerpo esponjoso."], ["Un hombre se somete a una vasectomía como método anticonceptivo. ¿Qué estructura es seccionada durante este procedimiento?", ["Epidídimo.", "Conducto deferente.", "Próstata.", "Uretra."], 1, "La vasectomía consiste en la sección de los conductos deferentes, impidiendo que los espermatozoides lleguen al semen."], ["¿Cuál es el recorrido correcto que sigue un espermatozoide desde su formación hasta su salida al exterior?", ["Túbulos seminíferos → epidídimo → conducto deferente → conductos eyaculadores → uretra.", "Epidídimo → túbulos seminíferos → uretra → conducto deferente.", "Testículo → próstata → vejiga → uretra.", "Túbulos seminíferos → próstata → epidídimo → uretra."], 0, "Los espermatozoides se forman en los túbulos seminíferos, maduran en el epidídimo, son transportados por el conducto deferente, pasan a los conductos eyaculadores y finalmente salen por la uretra."]];
+let order=[], index=0, state={}, total=0, active=false;
+
+function shuffle(a){
+  for(let i=a.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [a[i],a[j]]=[a[j],a[i]];
+  }
+  return a;
+}
+
+function startExam(){
+  const name=document.getElementById('name').value.trim() || 'Alumno';
+  total=Math.min(parseInt(document.getElementById('count').value,10),BANK.length);
+  order=shuffle([...Array(BANK.length).keys()]).slice(0,total);
+  index=0;
+  state={};
+  active=true;
+  document.getElementById('student').textContent='Alumno: '+name+' · '+total+' preguntas';
+  document.getElementById('summary').style.display='none';
+  render();
+}
+
+function render(){
+  if(!active) return;
+
+  const qi=order[index];
+  const item=BANK[qi];
+
+  document.getElementById('counter').textContent='Pregunta '+(index+1)+' de '+total;
+  document.getElementById('bankid').textContent='Banco '+(qi+1)+'/'+BANK.length;
+  document.getElementById('bar').style.width=((index+1)/total*100)+'%';
+  document.getElementById('question').textContent=item[0];
+
+  if(!state[qi]){
+    state[qi]={
+      display:shuffle(item[1].map((text,i)=>({text,i}))),
+      selected:null,
+      correct:null
+    };
+  }
+
+  const s=state[qi];
+  const area=document.getElementById('options');
+  area.innerHTML='';
+
+  s.display.forEach((o,di)=>{
+    const b=document.createElement('button');
+    b.className='option';
+    b.textContent=String.fromCharCode(65+di)+') '+o.text;
+
+    if(s.selected!==null){
+      b.disabled=true;
+      if(o.i===item[2]) b.classList.add('good');
+      if(di===s.selected && o.i!==item[2]) b.classList.add('bad');
+    } else {
+      b.onclick=()=>answer(di,o.i);
+    }
+    area.appendChild(b);
+  });
+
+  showFeedback(qi);
+  updateStats();
+}
+
+function answer(displayIndex, originalIndex){
+  const qi=order[index];
+  const item=BANK[qi];
+  state[qi].selected=displayIndex;
+  state[qi].correct=(originalIndex===item[2]);
+  render();
+}
+
+function showFeedback(qi){
+  const f=document.getElementById('feedback');
+  const s=state[qi];
+  const item=BANK[qi];
+
+  if(!s || s.selected===null){
+    f.style.display='none';
+    f.className='feedback';
+    f.innerHTML='';
+    return;
+  }
+
+  f.style.display='block';
+
+  if(s.correct){
+    f.className='feedback good';
+    f.innerHTML='<b>✓ Correcto.</b><br>'+item[3];
+  } else {
+    const correctDisplay=s.display.findIndex(x=>x.i===item[2]);
+    f.className='feedback bad';
+    f.innerHTML='<b>✗ Incorrecto.</b> Respuesta correcta: <b>'+
+      String.fromCharCode(65+correctDisplay)+') '+item[1][item[2]]+
+      '</b><br>'+item[3];
+  }
+}
+
+function updateStats(){
+  let answered=0,hits=0,misses=0;
+
+  order.forEach(qi=>{
+    const s=state[qi];
+    if(s && s.selected!==null){
+      answered++;
+      if(s.correct) hits++;
+      else misses++;
+    }
+  });
+
+  document.getElementById('hits').textContent=hits;
+  document.getElementById('misses').textContent=misses;
+  document.getElementById('answered').textContent=answered+'/'+total;
+  document.getElementById('score').textContent=(answered ? Math.round(hits/answered*100) : 0)+'%';
+
+  if(answered===total && total){
+    const name=document.getElementById('name').value.trim() || 'Alumno';
+    const pct=Math.round(hits/total*100);
+    document.getElementById('summaryText').innerHTML=
+      '<b>'+name+'</b>: '+hits+' aciertos de '+total+
+      ' preguntas. Calificación: <b>'+pct+'%</b>.';
+    document.getElementById('summary').style.display='block';
+  }
+}
+
+function nextQuestion(){
+  if(active && index<total-1){
+    index++;
+    render();
+  }
+}
+
+function prevQuestion(){
+  if(active && index>0){
+    index--;
+    render();
+  }
+}
+
+function goUnanswered(){
+  if(!active) return;
+  const pos=order.findIndex(qi=>!state[qi] || state[qi].selected===null);
+  if(pos>=0){
+    index=pos;
+    render();
+  } else {
+    alert('Ya contestaste todas las preguntas de este intento.');
+  }
+}
+</script>
+
+</body>
+</html>
