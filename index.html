@@ -1,14 +1,112 @@
-<!doctype html><html lang=es><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Kahoot Tercer Parcial</title><style>
-body{font-family:Arial;margin:0;background:#f4f7fb;color:#1f2937}.w{max-width:920px;margin:auto;padding:20px}.c{background:white;border:1px solid #dbe3ec;border-radius:16px;padding:22px;margin-bottom:16px}.muted{color:#64748b}.setup{display:grid;grid-template-columns:2fr 1fr auto;gap:10px;align-items:end}input,select{width:100%;padding:11px;border:1px solid #dbe3ec;border-radius:10px}button{border:0;border-radius:10px;padding:11px 15px;cursor:pointer}.p{background:#315ea8;color:white}.s{background:#e8eef5}.row{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px}.stat{text-align:center;background:#f8fafc;padding:10px;border-radius:12px}.stat b{display:block;font-size:22px}.bar{height:9px;background:#e7edf4;border-radius:20px;overflow:hidden;margin:16px 0}.bar div{height:100%;background:#315ea8}.q{font-size:21px;font-weight:bold;line-height:1.4}.o{display:block;width:100%;text-align:left;padding:13px;margin:9px 0;border:1px solid #dbe3ec;border-radius:10px;background:#f8fafc}.good{background:#e8f6ef!important}.bad{background:#fdecec!important}.fb{display:none;padding:14px;margin-top:15px;border-radius:10px}.summary{display:none}@media(max-width:650px){.setup{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}}</style></head><body><div class=w>
-<div class=c><h1>Examen simulacro — Kahoot Tercer Parcial</h1><p class=muted>Banco de 49 reactivos · orden y opciones aleatorias · retroalimentación inmediata</p><div class=setup><div><label>Nombre del alumno</label><input id=name placeholder="Escribe tu nombre"></div><div><label>Número de preguntas</label><select id=count><option>10</option><option>20</option><option>30</option><option>40</option><option selected>49</option></select></div><button class=p onclick=start()>Iniciar / nuevo intento</button></div><div class=stats><div class=stat><b id=h>0</b>Aciertos</div><div class=stat><b id=m>0</b>Errores</div><div class=stat><b id=a>0/0</b>Contestadas</div><div class=stat><b id=sc>0%</b>Calificación</div></div></div>
-<div class=c><div class="row muted"><span id=n>Selecciona e inicia.</span><span id=bid></span></div><div class=bar><div id=bar></div></div><div id=q class=q>Las preguntas aparecerán aleatoriamente.</div><div id=opts></div><div id=fb class=fb></div><div class=row><button class=s onclick=prev()>← Anterior</button><button class=s onclick=go()>No contestada</button><button class=p onclick=next()>Siguiente →</button></div></div>
-<div class="c summary" id=sum><h2>Resultado del intento</h2><p id=result></p></div></div><script>
-const Q=[["Conjunto de células especializadas que sintetizan y liberan sustancias con una función específica:", ["Glándula", "Órgano", "Organelo", "Organismo"], 0, "Una glándula está formada por células especializadas capaces de sintetizar y liberar sustancias con funciones específicas."], ["Característica que distingue una secreción endocrina de una exocrina:", ["El uso o no de conductos", "La cantidad de sustancia liberada", "La presencia de receptores", "El tamaño de la molécula"], 0, "Las glándulas endocrinas carecen de conductos; las exocrinas liberan sus productos mediante conductos."], ["Una célula tumoral produce una sustancia que estimula su propia proliferación. Esto corresponde a:", ["Autocrina", "Endocrina", "Paracrina", "Exocrina"], 0, "En la señalización autocrina, la sustancia liberada actúa sobre la misma célula que la produce."], ["Las prostaglandinas que actúan sobre células vecinas representan un ejemplo de:", ["Paracrina", "Endocrina", "Autocrina", "Exocrina"], 0, "La señalización paracrina actúa localmente sobre células vecinas."], ["¿Qué función se podría alterar en una persona con una lesión de la adenohipófisis?", ["Producción de hormona del crecimiento", "Síntesis de ADH", "Regulación de los ciclos del sueño", "Respuesta de lucha y huida ante el peligro"], 0, "La adenohipófisis produce, entre otras hormonas, la hormona del crecimiento (GH)."], ["Hormona sintetizada en el hipotálamo y liberada por la neurohipófisis:", ["ADH", "GH", "TSH", "ACTH"], 0, "La ADH se sintetiza en el hipotálamo y se almacena y libera desde la neurohipófisis."], ["En la diabetes mellitus tipo 1 hay una destrucción de las células beta pancreáticas, esto provoca principalmente:", ["Hiperglucemia", "Hipoglucemia", "Hipertiroidismo", "Hipocalcemia"], 0, "La destrucción de células beta disminuye la producción de insulina y favorece la hiperglucemia."], ["¿Qué hormona tiene un efecto antagónico a la insulina?", ["Glucagón", "Prolactina", "Oxitocina", "Vasopresina"], 0, "El glucagón eleva la glucemia y actúa de manera antagónica a la insulina."], ["Un paciente presenta poliuria intensa. ¿Qué hormona sería más importante evaluar?", ["ADH", "Cortisol", "Testosterona", "Prolactina"], 0, "La ADH favorece la reabsorción de agua; su disminución puede producir una eliminación excesiva de orina."], ["¿Qué estructura endocrina participa en la regulación del ritmo circadiano?", ["Pineal", "Tiroides", "Suprarrenal", "Paratiroides"], 0, "La glándula pineal produce melatonina y participa en la regulación de los ritmos circadianos."], ["Las células foliculares tiroideas producen:", ["Tiroxina (T4) y triyodotironina (T3)", "Timosina", "Calcitonina", "Parathormona"], 0, "Las células foliculares de la tiroides producen T4 y T3."], ["Las células C de la tiroides producen:", ["Calcitonina", "T3", "T4", "TSH"], 0, "Las células parafoliculares o células C de la tiroides producen calcitonina."], ["La hormona paratiroides tiene como función principal:", ["Aumentar calcio en plasma", "Disminuir glucosa", "Disminuir calcio", "Aumentar sodio de membrana"], 0, "La PTH contribuye a elevar la concentración de calcio en sangre."], ["La corteza suprarrenal y la médula suprarrenal tienen diferente origen embrionario. ¿Cuál secreta catecolaminas?", ["Médula suprarrenal", "Zona glomerular", "Zona fasciculada", "Zona reticular"], 0, "La médula suprarrenal secreta catecolaminas, principalmente adrenalina y noradrenalina."], ["¿Qué zona de la corteza suprarrenal produce glucocorticoides?", ["Fasciculada", "Glomerular", "Reticular", "Medular"], 0, "La zona fasciculada produce principalmente glucocorticoides como el cortisol."], ["Un paciente con exceso de cortisol probablemente presentará:", ["Hiperglucemia", "Hipoglucemia", "Hipotensión", "Bradicardia"], 0, "El cortisol favorece el aumento de la glucemia."], ["Una persona en situación de estrés AGUDO activa principalmente:", ["Médula suprarrenal", "Pineal", "Corteza suprarrenal", "Paratiroides"], 0, "En el estrés agudo se activa la respuesta simpática y la médula suprarrenal libera catecolaminas."], ["¿Qué hormona favorece las contracciones uterinas y la eyección de leche?", ["Oxitocina", "Prolactina", "ACTH", "FSH"], 0, "La oxitocina estimula las contracciones uterinas y la eyección de leche."], ["¿Cuál hormona estimula la producción de leche?", ["Prolactina", "Oxitocina", "ADH", "Cortisol"], 0, "La prolactina estimula la producción de leche."], ["La secreción de hormona del crecimiento alcanza su mayor pico:", ["Durante el sueño profundo", "Después de comer", "Durante el ejercicio ligero", "Durante el ayuno prolongado"], 0, "Uno de los picos más importantes de GH ocurre durante el sueño profundo."], ["Si una célula pierde sus receptores para insulina, ¿qué ocurriría?", ["No responderá adecuadamente a la hormona", "Responderá más intensamente", "Empezará a secretar glucagón", "Se transformará en célula beta"], 0, "La célula blanco necesita receptores adecuados para responder a la insulina."], ["¿Qué propiedad de la acción hormonal permite que pequeñas cantidades de una hormona produzcan efectos importantes en la célula blanco?", ["Especificidad y amplificación de la señal", "Gran tamaño molecular", "Producción continua", "Presencia de conductos"], 0, "La amplificación de la señal permite que una señal hormonal pequeña desencadene una respuesta celular mayor."], ["Una hormona que viaja por sangre y actúa en un órgano distante ejerce señalización:", ["Endocrina", "Autocrina", "Paracrina", "Exocrina"], 0, "En la señalización endocrina, las hormonas viajan por la sangre hasta células blanco distantes."], ["Paciente con pérdida de peso, taquicardia, intolerancia al calor y nerviosismo. ¿En qué estructura podría haber falla?", ["Tiroides", "Páncreas", "Pineal", "Paratiroides"], 0, "Los datos son compatibles con una alteración por exceso de actividad tiroidea."], ["La principal función del glomérulo es:", ["Filtrar plasma sanguíneo", "Almacenar orina", "Reabsorber glucosa", "Secretar ADH"], 0, "El glomérulo participa en la filtración de la sangre para formar el filtrado glomerular."], ["Un paciente presenta glucosuria. Esto indica que:", ["La glucosa se filtró y no se reabsorbió completamente", "La glucosa no se eliminó debido a falla del glomérulo", "Se elevó la hormona antidiurética", "Hay exceso de insulina y por eso se elimina en orina"], 0, "La glucosuria indica presencia de glucosa en la orina; en el contexto del reactivo, la glucosa filtrada no fue reabsorbida completamente."], ["¿Por qué la orina de una persona deshidratada suele ser más concentrada?", ["Aumenta la secreción de ADH", "Disminuye la reabsorción de agua", "Aumenta la filtración glomerular", "Disminuye la aldosterona"], 0, "La deshidratación favorece la secreción de ADH, aumenta la reabsorción de agua y concentra la orina."], ["¿Qué estructura almacena temporalmente la orina?", ["Vejiga", "Uréter", "Uretra", "Nefrona"], 0, "La vejiga urinaria almacena temporalmente la orina antes de la micción."], ["Un cálculo (piedra) alojado en el uréter probablemente ocasionará:", ["Obstrucción del flujo urinario", "Alteración en la filtración glomerular", "Falta de producción de orina", "Hiperparatiroidismo crónico"], 0, "Un cálculo en el uréter puede obstruir el paso de la orina hacia la vejiga."], ["La hormona que disminuye la cantidad de agua eliminada por la orina es:", ["ADH", "Insulina", "Cortisol", "Prolactina"], 0, "La ADH aumenta la reabsorción de agua en el riñón."], ["¿Cuál es la función principal de la aldosterona?", ["Favorecer la retención de sodio y agua", "Favorecer la eliminación de sodio", "Disminuir la glucosa plasmática", "Regular el calcio en la sangre"], 0, "La aldosterona favorece la reabsorción renal de sodio; el agua tiende a seguir al sodio."], ["La mayor parte de la reabsorción de agua y nutrientes ocurre en:", ["Túbulo proximal", "Asa de Henle", "Uréter", "Vejiga"], 0, "El túbulo proximal reabsorbe una gran proporción del agua y de los nutrientes filtrados."], ["¿Qué sistema colabora directamente con el urinario para mantener la homeostasis hídrica?", ["Endocrino", "Digestivo", "Tegumentario", "Linfático"], 0, "El sistema endocrino regula funciones renales relacionadas con agua y electrolitos mediante hormonas como ADH y aldosterona."], ["Células que se encargan de la producción de renina:", ["Yuxtaglomerulares", "Leydig", "Mesangiales", "Sertoli"], 0, "Las células yuxtaglomerulares del riñón producen y liberan renina."], ["La principal función fisiológica del sistema renina-angiotensina-aldosterona es:", ["Mantener presión y volumen sanguíneo", "Disminuir glucosa sanguínea", "Regular el calcio en los huesos", "Favorecer la digestión de proteínas"], 0, "El SRAA contribuye al mantenimiento de la presión arterial y del volumen sanguíneo."], ["La renina transforma:", ["Angiotensinógeno en angiotensina I", "Angiotensina I en Angiotensina II", "ADH en aldosterona", "Angiotensina II en aldosterona"], 0, "La renina actúa sobre el angiotensinógeno para formar angiotensina I."], ["Una hemorragia importante activará el SRAA porque:", ["Disminuye el volumen sanguíneo", "Aumenta la presión arterial", "Disminuye la glucosa en sangre", "Aumenta el metabolismo basal"], 0, "La pérdida importante de sangre disminuye el volumen circulante y favorece la activación del SRAA."], ["¿En qué estructura ocurre normalmente la fecundación?", ["Trompa uterina", "Útero", "Ovario", "Cérvix"], 0, "La fecundación ocurre normalmente en la trompa uterina, especialmente en su región ampular."], ["La principal función del ovario es:", ["Producir gametos y hormonas", "Producir hormona luteinizante", "Almacenar sangre menstrual", "Secretar hormona antidiurética"], 0, "Los ovarios producen gametos femeninos y secretan hormonas sexuales."], ["El endometrio se caracteriza por:", ["Ser el sitio de la implantación", "Ser una capa muscular", "Formar parte de la vagina", "Producir ovocitos maduros"], 0, "El endometrio es la capa interna del útero y constituye el sitio donde normalmente ocurre la implantación."], ["La ovulación consiste en:", ["Liberación del ovocito", "Implantación del embrión", "Expulsión del endometrio", "Producción de progesterona"], 0, "La ovulación corresponde a la liberación del ovocito desde el ovario."], ["Una disminución importante de estrógenos puede favorecer:", ["Osteoporosis", "Hipoglucemia", "Poliuria", "Hipertiroidismo"], 0, "La disminución de estrógenos favorece la pérdida de masa ósea y aumenta el riesgo de osteoporosis."], ["Estructura que conecta el útero con la vagina:", ["Cérvix", "Salpinge", "Ovario", "Endometrio"], 0, "El cérvix o cuello uterino constituye la porción inferior del útero que se comunica con la vagina."], ["La función principal del epidídimo es:", ["Madurar espermatozoides", "Producir testosterona", "Secretar semen", "Regular la temperatura"], 0, "El epidídimo participa principalmente en la maduración de los espermatozoides."], ["Las células de Leydig producen:", ["Testosterona", "FSH", "LH", "Progesterona"], 0, "Las células de Leydig del testículo producen testosterona."], ["Las células de Sertoli participan principalmente en:", ["Nutrición y soporte de células germinales", "Producción de testosterona", "Producción de semen", "Producción de LH"], 0, "Las células de Sertoli sostienen y nutren a las células germinales durante la espermatogénesis."], ["La espermatogénesis ocurre principalmente en:", ["Túbulos seminíferos", "Epidídimo", "Próstata", "Conducto deferente"], 0, "La producción de espermatozoides ocurre en los túbulos seminíferos."], ["¿Por qué los testículos se localizan fuera de la cavidad abdominal?", ["Para favorecer una temperatura adecuada para espermatogénesis", "Por razones estéticas, sin importancia fisiológica", "Para almacenar semen para que pueda salir con presión", "Para que el movimiento los estimule en producir testosterona"], 0, "La localización escrotal permite mantener una temperatura adecuada para la espermatogénesis."], ["¿Qué relación existe entre el aparato urinario y el aparato reproductor masculino?", ["Comparten la uretra", "Comparten los riñones", "Comparten los uréteres", "Producen las mismas hormonas"], 0, "En el varón, la uretra funciona como vía de salida para la orina y para el semen, aunque no simultáneamente."]];let order=[],i=0,state={},total=0,active=false;
-function sh(a){for(let x=a.length-1;x>0;x--){let y=Math.floor(Math.random()*(x+1));[a[x],a[y]]=[a[y],a[x]]}return a}
-function start(){total=+count.value;order=sh([...Q.keys()]).slice(0,total);i=0;state={};active=true;sum.style.display='none';render()}
-function render(){if(!active)return;let qi=order[i],x=Q[qi];n.textContent='Pregunta '+(i+1)+' de '+total;bid.textContent='Banco '+(qi+1)+'/49';bar.style.width=((i+1)/total*100)+'%';q.textContent=x[0];if(!state[qi])state[qi]={ord:sh(x[1].map((t,j)=>[t,j])),sel:null,ok:null};let st=state[qi];opts.innerHTML='';st.ord.forEach((z,j)=>{let b=document.createElement('button');b.className='o';b.textContent=String.fromCharCode(65+j)+') '+z[0];if(st.sel!==null){b.disabled=true;if(z[1]===0)b.classList.add('good');if(j===st.sel&&z[1]!==0)b.classList.add('bad')}else b.onclick=()=>ans(j,z[1]);opts.appendChild(b)});feedback(qi);stats()}
-function ans(j,orig){let qi=order[i];state[qi].sel=j;state[qi].ok=(orig===0);render()}
-function feedback(qi){let st=state[qi],x=Q[qi];if(st.sel===null){fb.style.display='none';return}fb.style.display='block';if(st.ok){fb.className='fb good';fb.innerHTML='<b>✓ Correcto.</b><br>'+x[3]}else{let k=st.ord.findIndex(z=>z[1]===0);fb.className='fb bad';fb.innerHTML='<b>✗ Incorrecto.</b> Respuesta correcta: <b>'+String.fromCharCode(65+k)+') '+x[1][0]+'</b><br>'+x[3]}}
-function stats(){let aa=0,hh=0,mm=0;order.forEach(qi=>{let st=state[qi];if(st&&st.sel!==null){aa++;st.ok?hh++:mm++}});h.textContent=hh;m.textContent=mm;a.textContent=aa+'/'+total;sc.textContent=(aa?Math.round(hh/aa*100):0)+'%';if(aa===total){let nm=name.value.trim()||'Alumno',pct=Math.round(hh/total*100);result.innerHTML='<b>'+nm+'</b>: '+hh+' aciertos de '+total+'. Calificación: <b>'+pct+'%</b>.';sum.style.display='block'}}
-function next(){if(active&&i<total-1){i++;render()}}function prev(){if(active&&i>0){i--;render()}}function go(){if(!active)return;let p=order.findIndex(qi=>!state[qi]||state[qi].sel===null);if(p>=0){i=p;render()}else alert('Ya contestaste todas las preguntas.')}
-</script></body></html>
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="format-detection" content="telephone=no">
+<title>Simuladores de Anatomía y Fisiología</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;background:#f4f7fb;color:#1f2937;-webkit-text-size-adjust:100%}
+.wrap{max-width:980px;margin:auto;padding:24px 16px 40px}
+.hero{background:white;border:1px solid #dbe3ec;border-radius:18px;padding:24px;margin-bottom:18px}
+h1{font-size:30px;margin:0 0 8px}
+p{margin:0;color:#64748b;line-height:1.5}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.card{display:block;text-decoration:none;color:inherit;background:white;border:1px solid #dbe3ec;border-radius:16px;padding:18px;min-height:145px;box-shadow:0 4px 14px rgba(15,23,42,.04);touch-action:manipulation}
+.card:active{transform:scale(.99)}
+.title{font-size:18px;font-weight:700;line-height:1.25;margin-bottom:8px}
+.desc{font-size:14px;color:#64748b;line-height:1.4}
+.go{margin-top:16px;color:#315ea8;font-weight:700}
+.footer{margin-top:20px;text-align:center;color:#64748b;font-size:13px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <section class="hero">
+    <h1>Simuladores de Anatomía y Fisiología</h1>
+    <p>Selecciona un tema. Los simuladores se abren directamente en Safari, iPhone, iPad o computadora.</p>
+  </section>
+  <main class="grid">
+    <a class="card" href="./kahoot-tercer-parcial/">
+      <div class="title">Kahoot — Tercer Parcial</div>
+      <div class="desc">49 reactivos · Endocrino, urinario y reproductor</div>
+      <div class="go">Abrir simulador →</div>
+    </a>
+<a class="card" href="./entregas-i-ii-iii/">
+      <div class="title">Entregas I, II y III</div>
+      <div class="desc">49 reactivos · Hematología, cardiovascular, respiratorio, digestivo, tegumentario e inmunológico</div>
+      <div class="go">Abrir simulador →</div>
+    </a>
+<a class="card" href="./sistema-nervioso/">
+      <div class="title">Sistema Nervioso</div>
+      <div class="desc">35 reactivos · Neurona, sinapsis, SNC/SNP, SNA y pares craneales</div>
+      <div class="go">Abrir simulador →</div>
+    </a>
+<a class="card" href="./osteologia/">
+      <div class="title">Sistema Músculo-Esquelético — Osteología</div>
+      <div class="desc">30 reactivos · Generalidades, esqueleto axial y apendicular</div>
+      <div class="go">Abrir simulador →</div>
+    </a>
+<a class="card" href="./regiones-abdominopelvicas/">
+      <div class="title">Regiones abdominopélvicas</div>
+      <div class="desc">18 reactivos · Localización anatómica y casos clínicos sencillos</div>
+      <div class="go">Abrir simulador →</div>
+    </a>
+<a class="card" href="./sistema-endocrino/">
+      <div class="title">Sistema Endocrino</div>
+      <div class="desc">Simulador específico del sistema endocrino</div>
+      <div class="go">Abrir simulador →</div>
+    </a>
+<a class="card" href="./tema-iii-134/">
+      <div class="title">Tema III — Banco completo</div>
+      <div class="desc">Banco amplio de 134 preguntas</div>
+      <div class="go">Abrir simulador →</div>
+    </a>
+<a class="card" href="./tema-iii-abc/">
+      <div class="title">Tema III — Apartados A, B y C</div>
+      <div class="desc">Niveles de organización, química y célula</div>
+      <div class="go">Abrir simulador →</div>
+    </a>
+<a class="card" href="./tema-iii-de/">
+      <div class="title">Tema III — Apartados D y E</div>
+      <div class="desc">Tejidos, órganos y sistemas</div>
+      <div class="go">Abrir simulador →</div>
+    </a>
+<a class="card" href="./tema-iii-fg/">
+      <div class="title">Tema III — Apartados F y G</div>
+      <div class="desc">Membrana, transporte y potencial de acción</div>
+      <div class="go">Abrir simulador →</div>
+    </a>
+<a class="card" href="./tercer-parcial-endocrino/">
+      <div class="title">Tercer Parcial — Bloque I: Endocrino</div>
+      <div class="desc">Bloque I del tercer parcial</div>
+      <div class="go">Abrir simulador →</div>
+    </a>
+<a class="card" href="./tercer-parcial-urinario/">
+      <div class="title">Tercer Parcial — Bloque II: Urinario</div>
+      <div class="desc">Bloque II del tercer parcial</div>
+      <div class="go">Abrir simulador →</div>
+    </a>
+<a class="card" href="./tercer-parcial-masculino/">
+      <div class="title">Tercer Parcial — Bloque III: Reproductor Masculino</div>
+      <div class="desc">Bloque III del tercer parcial</div>
+      <div class="go">Abrir simulador →</div>
+    </a>
+<a class="card" href="./tercer-parcial-femenino/">
+      <div class="title">Tercer Parcial — Bloque IV: Reproductor Femenino</div>
+      <div class="desc">Bloque IV del tercer parcial</div>
+      <div class="go">Abrir simulador →</div>
+    </a>
+<a class="card" href="./tema-iii-general/">
+      <div class="title">Tema III — Simulador general</div>
+      <div class="desc">Versión general del Tema III</div>
+      <div class="go">Abrir simulador →</div>
+    </a>
+  </main>
+  <div class="footer">Material de estudio · Anatomía y Fisiología</div>
+</div>
+</body>
+</html>
